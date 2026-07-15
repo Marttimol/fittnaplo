@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FittNapló">
+<meta name="theme-color" content="#0f1620">
+<title>FittNapló</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f1a2b'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E%F0%9F%8F%8B%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#101418; --card:#1a2027; --card2:#222a33; --text:#e8edf2; --mut:#8b98a5; --acc:#4d9fec; --kek:#f0a848; --line:#2c3540; }
+  * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+  html, body { background:var(--bg); }
+  body { color:var(--text); font-family:-apple-system,'Segoe UI',system-ui,sans-serif; min-height:100vh;
+         padding-bottom:calc(80px + env(safe-area-inset-bottom)); padding-top:env(safe-area-inset-top); }
+  .head { padding:24px 16px 12px; max-width:520px; margin:0 auto; }
+  .head h1 { font-size:22px; }
+  .tabs { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--card); border-top:1px solid var(--line); z-index:10; padding-bottom:env(safe-area-inset-bottom); }
+  .tab { flex:1; padding:12px 2px; text-align:center; background:none; border:none; color:var(--mut); font-size:11px; cursor:pointer; }
+  .tab.on { color:var(--acc); font-weight:600; }
+  .tab span { display:block; font-size:20px; margin-bottom:2px; transition:transform .2s ease; }
+  .tab.on span { transform:scale(1.25); }
+  .wrap { padding:0 16px; max-width:520px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .row { display:flex; gap:8px; align-items:center; }
+  input, select { background:var(--card2); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:12px; font-size:16px; width:100%; }
+  label.mez { display:block; font-size:12px; color:var(--mut); margin:10px 0 4px; font-weight:600; }
+  button.btn { background:var(--acc); color:#0c1a14; border:none; border-radius:10px; padding:12px 16px; font-weight:700; font-size:15px; cursor:pointer; transition:transform .12s ease; }
+  button.btn:active { transform:scale(.94); }
+  button.ghost { background:var(--card2); color:var(--text); border:1px solid var(--line); }
+  .mut { color:var(--mut); font-size:13px; }
+  .kozep { text-align:center; }
+  .bar { height:12px; background:var(--card2); border-radius:6px; overflow:hidden; margin-top:10px; }
+  .bar div { height:100%; transition:width .3s; }
+  .item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); font-size:15px; gap:8px; }
+  .item:last-child { border-bottom:none; }
+  .x { background:none; border:none; color:#e07070; cursor:pointer; font-size:18px; }
+  .chip { display:inline-block; background:var(--card2); border:1px solid var(--line); border-radius:20px; padding:6px 14px; font-size:13px; margin:0 6px 6px 0; cursor:pointer; transition:transform .12s ease; }
+  .chip:active { transform:scale(.94); }
+  .chip.on { background:var(--acc); color:#0c1a14; border-color:var(--acc); font-weight:600; }
+  .day { font-weight:700; margin:14px 0 6px; color:var(--acc); }
+  .eredmeny { background:linear-gradient(135deg,#16283a,#1a2027); border:1px solid var(--acc); }
+  .stat { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; gap:10px; }
+  .stat:last-child { border-bottom:none; }
+  .stat b { color:var(--acc); text-align:right; }
+  .pohar { font-size:26px; background:none; border:none; cursor:pointer; padding:2px; filter:grayscale(1) opacity(.35); transition:filter .15s, transform .15s; }
+  .pohar.tele { filter:none; transform:scale(1.15); }
+  .tag { background:#f0a848; color:#241a05; font-size:11px; font-weight:700; padding:2px 8px; border-radius:12px; white-space:nowrap; }
+  .pipa { width:26px; height:26px; border-radius:8px; border:2px solid var(--line); background:var(--card2); cursor:pointer; font-size:15px; color:#0c1a14; flex-shrink:0; transition:transform .12s; }
+  .pipa:active { transform:scale(.9); }
+  .pipa.be { background:var(--acc); border-color:var(--acc); }
+  .athuz { text-decoration:line-through; opacity:.5; }
+  .gyuru-szoveg { font-size:38px; font-weight:800; }
+  .szorzo { display:flex; gap:4px; }
+  .szorzo button { background:var(--card2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font-size:13px; font-weight:700; cursor:pointer; }
+  .szorzo button.on { background:var(--acc); color:#0c1a14; border-color:var(--acc); }
+  @keyframes lapCsusz { from { opacity:0; transform:translateY(14px);} to { opacity:1; transform:translateY(0);} }
+  @keyframes kartyaBe { from { opacity:0; transform:translateY(18px) scale(.98);} to { opacity:1; transform:translateY(0) scale(1);} }
+  .lap { animation:lapCsusz .28s ease-out; }
+  .lap .card { animation:kartyaBe .38s ease-out both; }
+  .lap .card:nth-child(1){animation-delay:0s} .lap .card:nth-child(2){animation-delay:.07s}
+  .lap .card:nth-child(3){animation-delay:.14s} .lap .card:nth-child(n+4){animation-delay:.2s}
+  circle.halad { transition:stroke-dashoffset .5s ease; }
+  @media (prefers-reduced-motion: reduce){ .lap,.lap .card{animation:none} .tab span,button.btn,.chip,.pohar,.pipa{transition:none} circle.halad{transition:none} }
+</style>
+</head>
+<body>
+<div class="head"><h1>🏋️ FittNapló</h1></div>
+<div class="wrap"><div id="lap" class="lap"></div></div>
+<div class="tabs" id="tabs"></div>
+
+<script>
+const ETELEK = [
+  {nev:"Csirkemell (100g)",kcal:165,f:31},{nev:"Pulykamell (100g)",kcal:135,f:29},{nev:"Marhahús (100g)",kcal:250,f:26},
+  {nev:"Lazac (100g)",kcal:208,f:20},{nev:"Tonhalkonzerv (100g)",kcal:116,f:26},{nev:"Tojás (1 db)",kcal:78,f:6},
+  {nev:"Túró (100g)",kcal:98,f:11},{nev:"Görög joghurt (150g)",kcal:130,f:15},{nev:"Sajt (30g)",kcal:110,f:7.5},
+  {nev:"Tej (200ml)",kcal:118,f:6.6},{nev:"Rizs, főtt (100g)",kcal:130,f:2.7},{nev:"Tészta, főtt (100g)",kcal:158,f:5.8},
+  {nev:"Burgonya, főtt (100g)",kcal:87,f:1.9},{nev:"Zabpehely (50g)",kcal:190,f:6.5},{nev:"Kenyér (1 szelet)",kcal:85,f:3.5},
+  {nev:"Banán (1 db)",kcal:105,f:1.3},{nev:"Alma (1 db)",kcal:95,f:0.5},{nev:"Avokádó (1/2 db)",kcal:160,f:2},
+  {nev:"Mandula (30g)",kcal:174,f:6.4},{nev:"Fehérjeturmix (1 adag)",kcal:120,f:24},
+  {nev:"Csokoládé (1 kocka)",kcal:55,f:0.7},{nev:"Pizza (1 szelet)",kcal:285,f:12},
+];
+const GYAKORLATOK = {
+  "Mell":["Fekvenyomás","Fekvőtámasz","Tárogatás"],
+  "Hát":["Húzódzkodás","Evezés súlyzóval","Lehúzás csigán"],
+  "Láb":["Guggolás","Kitörés","Lábtolás"],
+  "Váll":["Vállból nyomás","Oldalemelés"],
+  "Kar":["Bicepsz hajlítás","Tricepsz letolás"],
+  "Has":["Plank","Hasprés","Lábemelés"],
+  "Kardió":["Futás","Kerékpár","Séta","Úszás"],
+};
+const KATEGORIAK = ["Mind","Reggeli","Ebéd","Vacsora","Snack","Desszert"];
+const RECEPTEK = [
+  // Reggeli
+  {nev:"Zabkása banánnal",kcal:380,f:12,ido:"10 perc",kat:"Reggeli",hozzavalok:["60 g zabpehely","250 ml tej","1 banán","méz, fahéj"],elkeszites:"A zabot a tejjel főzd 5 percig kevergetve, tedd rá a banánt, mézezd, fahéjazd."},
+  {nev:"Avokádós tojásos pirítós",kcal:320,f:16,ido:"10 perc",kat:"Reggeli",hozzavalok:["2 szelet kenyér","1/2 avokádó","2 tojás"],elkeszites:"Pirítsd a kenyeret, kend rá a tört avokádót, süss rá tojást, fűszerezd."},
+  {nev:"Omlett zöldségekkel",kcal:290,f:20,ido:"10 perc",kat:"Reggeli",hozzavalok:["3 tojás","paprika, paradicsom, hagyma","kevés sajt"],elkeszites:"A zöldségeket pirítsd meg, öntsd rá a felvert tojást, szórd meg sajttal, fedő alatt süsd készre."},
+  {nev:"Görög joghurt granolával",kcal:310,f:18,ido:"5 perc",kat:"Reggeli",hozzavalok:["200 g görög joghurt","30 g granola","bogyós gyümölcs","1 tk méz"],elkeszites:"Rétegezd pohárba a joghurtot, granolát és gyümölcsöt, csorgasd meg mézzel."},
+  {nev:"Sonkás-sajtos tojásmuffin",kcal:260,f:22,ido:"25 perc",kat:"Reggeli",hozzavalok:["4 tojás","50 g sonka","30 g sajt","paprika, snidling"],elkeszites:"Keverd össze a hozzávalókat, öntsd muffinformákba, süsd 180 °C-on 18-20 percig. Előre elkészíthető 2-3 napra!"},
+  // Ebéd
+  {nev:"Csirkés rizses tál",kcal:520,f:45,ido:"25 perc",kat:"Ebéd",hozzavalok:["200 g csirkemell","80 g rizs","1 paprika","olaj, fűszerek"],elkeszites:"Főzd meg a rizst. A fűszerezett, kockázott csirkét süsd meg a paprikával 10 perc alatt, tálald a rizzsel."},
+  {nev:"Tonhalas tésztasaláta",kcal:430,f:34,ido:"15 perc",kat:"Ebéd",hozzavalok:["1 doboz tonhal","80 g tészta","kukorica","uborka, paradicsom","joghurtos öntet"],elkeszites:"Főzd ki a tésztát, hűtsd le, keverd össze a tonhallal, zöldségekkel és az öntettel."},
+  {nev:"Rakott édesburgonya csirkével",kcal:550,f:42,ido:"45 perc",kat:"Ebéd",hozzavalok:["200 g édesburgonya","150 g darált csirke","paradicsomszósz","30 g sajt"],elkeszites:"Az előfőzött édesburgonya-karikákat rétegezd a paradicsomos darált hússal, sajtozd, süsd 200 °C-on 25 percig."},
+  {nev:"Csirkés wrap",kcal:460,f:38,ido:"15 perc",kat:"Ebéd",hozzavalok:["1 teljes kiőrlésű tortilla","120 g sült csirkemell","saláta, paradicsom","joghurtos szósz"],elkeszites:"A tortillára halmozd a csíkozott csirkét, zöldségeket és szószt, tekerd fel szorosan. Hidegen is tökéletes munkába."},
+  {nev:"Lencsefőzelék",kcal:420,f:24,ido:"35 perc",kat:"Ebéd",hozzavalok:["150 g vöröslencse","1 hagyma","2 gerezd fokhagyma","pirospaprika, babérlevél"],elkeszites:"A hagymát pirítsd meg, add hozzá a lencsét és kétszeres vizet, fűszerezd, főzd puhára kb. 20 perc alatt."},
+  // Vacsora
+  {nev:"Lazacos saláta",kcal:450,f:32,ido:"15 perc",kat:"Vacsora",hozzavalok:["150 g lazac","saláta","1/2 avokádó","citromos olaj"],elkeszites:"A lazacot süsd 4-5 + 2 percig, tálald a salátára és avokádóra, locsold meg citromos olajjal."},
+  {nev:"Marhás-zöldséges wok",kcal:480,f:35,ido:"20 perc",kat:"Vacsora",hozzavalok:["150 g marhahús csíkokban","wok zöldség","szójaszósz","gyömbér, fokhagyma"],elkeszites:"Forró wokban pirítsd a húst 3 percig, add hozzá a zöldségeket és a szószt, 5-7 perc alatt kész."},
+  {nev:"Sült csirkecomb zöldségekkel",kcal:510,f:40,ido:"50 perc",kat:"Vacsora",hozzavalok:["2 csirkefelsőcomb","cukkini, répa, hagyma","olívaolaj, rozmaring"],elkeszites:"A combokat és a zöldségeket fűszerezd, tepsiben süsd 200 °C-on 40 percig. Egy tepsi, nulla mosogatás."},
+  {nev:"Cukkinis-fetás melegszendvics",kcal:340,f:17,ido:"12 perc",kat:"Vacsora",hozzavalok:["2 szelet kenyér","1/2 cukkini","50 g feta","olívaolaj"],elkeszites:"A gyaluld cukkinit pirítsd meg, halmozd a pirítósra, morzsold rá a fetát, told grill alá 3 percre."},
+  // Snack
+  {nev:"Fehérjés túrókrém",kcal:250,f:26,ido:"5 perc",kat:"Snack",hozzavalok:["150 g túró","1/2 adag fehérjepor","kevés tej","gyümölcs"],elkeszites:"Turmixold krémesre, tálald gyümölccsel. Tökéletes edzés utánra."},
+  {nev:"Energiagolyók",kcal:90,f:3,ido:"15 perc",kat:"Snack",hozzavalok:["100 g datolya","50 g zabpehely","30 g mogyoróvaj","kakaópor"],elkeszites:"Turmixold össze, formálj golyókat, hűtsd 30 percig. Egy adag = 1 golyó. Hűtőben egy hétig eláll."},
+  {nev:"Húmusz zöldséghasábokkal",kcal:220,f:9,ido:"10 perc",kat:"Snack",hozzavalok:["1 doboz csicseriborsó","1 ek tahini","citromlé, fokhagyma","répa, uborka"],elkeszites:"A csicseriborsót turmixold a tahinivel, citrommal és fokhagymával krémesre, tálald zöldséghasábokkal."},
+  // Desszert
+  {nev:"Túrós palacsinta",kcal:340,f:28,ido:"20 perc",kat:"Desszert",hozzavalok:["150 g túró","2 tojás","40 g zabliszt","édesítő"],elkeszites:"Keverd össze a hozzávalókat, és kevés olajon süss kis palacsintákat, oldalanként 2-3 percig."},
+  {nev:"Banános nicecream",kcal:180,f:2,ido:"5 perc",kat:"Desszert",hozzavalok:["2 fagyasztott banán","1 ek kakaópor","kevés tej"],elkeszites:"A fagyott banánt turmixold a kakaóval és pici tejjel fagyi állagúra. Azonnal tálald."},
+  {nev:"Csokis fehérjemuffin",kcal:150,f:11,ido:"25 perc",kat:"Desszert",hozzavalok:["2 tojás","1 banán","30 g fehérjepor","2 ek kakaó","1/2 tk sütőpor"],elkeszites:"Turmixold össze, öntsd formákba, süsd 180 °C-on 15-18 percig. Egy adag = 1 muffin."},
+];
+const AKTIVITAS = [
+  {nev:"Keveset mozgok",szorzo:1.2},{nev:"Heti 1-3 edzés",szorzo:1.375},
+  {nev:"Heti 3-5 edzés",szorzo:1.55},{nev:"Heti 6-7 edzés",szorzo:1.725},
+];
+const NAPOK = ["Hétfő","Kedd","Szerda","Csütörtök","Péntek","Szombat","Vasárnap"];
+const ETKEZESEK = [
+  {nev:"Reggeli", ikon:"☕", arany:0.30},
+  {nev:"Ebéd", ikon:"🍝", arany:0.40},
+  {nev:"Vacsora", ikon:"🥗", arany:0.25},
+  {nev:"Nassolnivalók", ikon:"🍎", arany:0.05},
+];
+const MOZGASOK = [
+  {nev:"Séta 30p", ikon:"🚶", kcal:120},{nev:"Futás 30p", ikon:"🏃", kcal:300},
+  {nev:"Bicikli 30p", ikon:"🚴", kcal:250},{nev:"Edzőterem", ikon:"🏋️", kcal:250},
+];
+
+let S = { tab:"profil", cel:2000, naplo:[], valasztott:ETELEK[0].nev, szorzo:1, etkezes:"Reggeli", terv:{}, nap:"Hétfő", izom:"Mell",
+  nyitott:null, kat:"Mind", viz:0, lepesek:0, lepesCel:10000, aktiv:[], sulyNaplo:[], magassag:"", suly:"", kor:"", nem:"ferfi", aktivitas:1, celsuly:"" };
+try { const m = localStorage.getItem("fittnaplo-egyszeru"); if (m) S = {...S, ...JSON.parse(m), tab:"profil", nyitott:null, szorzo:1}; } catch(e){}
+const ment = () => { try{ localStorage.setItem("fittnaplo-egyszeru", JSON.stringify(S)); }catch(e){} };
+const set = v => { Object.assign(S,v); ment(); render(); };
+const esc = t => String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const maiDatum = () => new Date().toISOString().slice(0,10);
+
+function szamol(){
+  const m=+S.magassag, s=+S.suly, k=+S.kor, cs=+S.celsuly;
+  const ok = m>0 && s>0 && k>0;
+  let tdee=0, ajanlott=0;
+  if(ok){
+    const bmr = 10*s+6.25*m-5*k+(S.nem==="ferfi"?5:-161);
+    tdee = Math.round(bmr*AKTIVITAS[S.aktivitas].szorzo);
+  }
+  const fogyni = ok && cs>0 && cs<s, hizni = ok && cs>0 && cs>s;
+  if(ok) ajanlott = fogyni? Math.max(S.nem==="ferfi"?1500:1200, tdee-550) : hizni? tdee+300 : tdee;
+  const hetek = (fogyni||hizni)? Math.ceil(Math.abs(s-cs)/0.5) : 0;
+  return {ok,tdee,ajanlott,fogyni,hizni,hetek,cs,kul:cs>0?Math.abs(s-cs):0};
+}
+
+window.A = {
+  tab: t => set({tab:t}),
+  profil: (mez,v) => { S[mez]=v; ment(); const el=document.getElementById("eredmeny"); if(el) el.outerHTML=eredmenyHTML(); },
+  valaszt: v => { S.valasztott=v; ment(); },
+  szorz: n => set({szorzo:n}),
+  hozzaad: () => { const e=ETELEK.find(x=>x.nev===S.valasztott); if(!e) return;
+    const nev = S.szorzo===1? e.nev : e.nev+" ×"+S.szorzo;
+    set({naplo:[...S.naplo,{id:Date.now(),nev,kcal:Math.round(e.kcal*S.szorzo),f:Math.round((e.f||0)*S.szorzo*10)/10,etk:S.etkezes}], szorzo:1}); },
+  sajat: () => { const n=document.getElementById("sNev").value, kc=+document.getElementById("sKcal").value, f=+document.getElementById("sFeh").value||0;
+    if(n&&kc) set({naplo:[...S.naplo,{id:Date.now(),nev:n,kcal:kc,f:f,etk:S.etkezes}]}); },
+  etk: (e) => { set({etkezes:e}); const el=document.getElementById("etelAdd"); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },
+  lepes: v => set({lepesek:Math.max(0,+v||0)}),
+  mozgas: i => { const m=MOZGASOK[i]; set({aktiv:[...S.aktiv,{id:Date.now(),nev:m.ikon+" "+m.nev,kcal:m.kcal}]}); },
+  mozgasTorol: id => set({aktiv:S.aktiv.filter(x=>x.id!==id)}),
+  torol: id => set({naplo:S.naplo.filter(x=>x.id!==id)}),
+  urit: () => set({naplo:[],viz:0,lepesek:0,aktiv:[]}),
+  viz: i => set({viz: i+1===S.viz? i : i+1}),
+  celInput: v => set({cel:+v||0}),
+  nap: n => set({nap:n}),
+  izom: i => set({izom:i}),
+  gyakAdd: gy => { const l=S.terv[S.nap]||[]; if(!l.find(x=>x.nev===gy)) set({terv:{...S.terv,[S.nap]:[...l,{nev:gy,sor:S.izom==="Kardió"?"20 perc":"3×10",kesz:false}]}}); },
+  gyakDel: (n,i) => { const l=[...(S.terv[n]||[])]; l.splice(i,1); set({terv:{...S.terv,[n]:l}}); },
+  sor: (n,i,v) => { const l=[...(S.terv[n]||[])]; l[i]={...l[i],sor:v}; S.terv={...S.terv,[n]:l}; ment(); },
+  pipa: (n,i) => { const l=[...(S.terv[n]||[])]; l[i]={...l[i],kesz:!l[i].kesz}; set({terv:{...S.terv,[n]:l}}); },
+  pipakTorol: () => { const t={}; for(const n of NAPOK) t[n]=(S.terv[n]||[]).map(g=>({...g,kesz:false})); set({terv:t}); },
+  nyit: n => set({nyitott: S.nyitott===n?null:n}),
+  kat: c => set({kat:c, nyitott:null}),
+  sulyMent: () => { const v=+document.getElementById("ujSuly").value; if(!v) return;
+    const l=[...S.sulyNaplo.filter(x=>x.datum!==maiDatum()),{datum:maiDatum(),kg:v}].slice(-20);
+    S.suly=String(v); set({sulyNaplo:l}); },
+  sulyTorol: d => set({sulyNaplo:S.sulyNaplo.filter(x=>x.datum!==d)}),
+};
+
+function eredmenyHTML(){
+  const c = szamol();
+  if(!c.ok) return `<div class="card" id="eredmeny"><div class="mut">Töltsd ki az adataidat, és megjelenik az eredmény. ⬆️</div></div>`;
+  return `<div class="card eredmeny" id="eredmeny">
+    <div class="stat"><span>Napi szükségleted</span><b>${c.tdee} kcal</b></div>
+    ${(c.fogyni||c.hizni)?`
+      <div class="stat"><span>Ajánlott cél a ${c.fogyni?"fogyáshoz":"hízáshoz"}</span><b>${c.ajanlott} kcal</b></div>
+      <div class="stat"><span>${c.kul.toFixed(1)} kg ${c.fogyni?"leadása":"felszedése"}</span><b>kb. ${c.hetek} hét</b></div>
+      <button class="btn" style="margin-top:12px;width:100%" onclick="S.cel=${c.ajanlott};ment();A.tab('kaloriak')">✅ Beállítom: ${c.ajanlott} kcal</button>`
+    : c.cs>0?`<div class="mut" style="margin-top:8px">A célsúlyod megegyezik a jelenlegivel – tartáshoz egyél kb. ${c.tdee} kcal-t.</div>`
+    : `<div class="mut" style="margin-top:8px">Add meg a célsúlyod is!</div>`}
+    <div class="mut" style="margin-top:10px;font-size:11px">Becslés (heti kb. 0,5 kg tempóval számolva) – nem helyettesíti az orvosi tanácsot.</div>
+  </div>`;
+}
+
+function sulyGrafikonHTML(){
+  const adatok = [...S.sulyNaplo].sort((a,b)=>a.datum<b.datum?-1:1);
+  const cs = +S.celsuly;
+  let grafikon = "";
+  if(adatok.length>=2){
+    const W=460,H=140,P=14;
+    const ertekek = adatok.map(a=>a.kg);
+    let min=Math.min(...ertekek), max=Math.max(...ertekek);
+    if(cs>0){ min=Math.min(min,cs); max=Math.max(max,cs); }
+    if(max-min<2){ const kp=(max+min)/2; min=kp-1; max=kp+1; }
+    const x = i => P + i*(W-2*P)/(adatok.length-1);
+    const y = v => H-P - (v-min)*(H-2*P)/(max-min);
+    const pont = adatok.map((a,i)=>`${x(i)},${y(a.kg)}`).join(" ");
+    grafikon = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:8px">
+      ${cs>0?`<line x1="${P}" y1="${y(cs)}" x2="${W-P}" y2="${y(cs)}" stroke="#f0a848" stroke-width="1.5" stroke-dasharray="6 5"/>
+      <text x="${W-P}" y="${y(cs)-5}" fill="#f0a848" font-size="11" text-anchor="end">cél: ${cs} kg</text>`:""}
+      <polyline points="${pont}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${adatok.map((a,i)=>`<circle cx="${x(i)}" cy="${y(a.kg)}" r="4" fill="var(--acc)"/>`).join("")}
+      <text x="${P}" y="${H-2}" fill="var(--mut)" font-size="10">${new Date(adatok[0].datum).toLocaleDateString("hu-HU",{month:"short",day:"numeric"})}</text>
+      <text x="${W-P}" y="${H-2}" fill="var(--mut)" font-size="10" text-anchor="end">${new Date(adatok[adatok.length-1].datum).toLocaleDateString("hu-HU",{month:"short",day:"numeric"})}</text>
+    </svg>`;
+  }
+  const valtozas = adatok.length>=2 ? Math.round((adatok[adatok.length-1].kg-adatok[0].kg)*10)/10 : null;
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div style="font-weight:700">⚖️ Súlynapló</div>
+      ${valtozas!==null?`<span class="tag" style="background:${valtozas<=0?"var(--acc)":"#f0a848"}">${valtozas>0?"+":""}${valtozas} kg összesen</span>`:""}
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input id="ujSuly" type="number" step="0.1" placeholder="Mai súlyod (kg)">
+      <button class="btn" onclick="A.sulyMent()">Mentés</button>
+    </div>
+    ${grafikon}
+    ${adatok.length===1?`<div class="mut" style="margin-top:8px">Első mérés rögzítve (${adatok[0].kg} kg) – a következőtől grafikon is lesz!</div>`:""}
+    ${!adatok.length?`<div class="mut" style="margin-top:8px">Mérd le magad hetente 1-2× (reggel, éhgyomorra a legpontosabb), és itt követheted a haladást.</div>`:""}
+    ${adatok.length?`<div style="margin-top:8px">${[...adatok].reverse().slice(0,5).map(a=>`<div class="item"><span class="mut">${new Date(a.datum).toLocaleDateString("hu-HU",{month:"short",day:"numeric"})}</span><span class="row">${a.kg} kg <button class="x" onclick="A.sulyTorol('${a.datum}')">✕</button></span></div>`).join("")}</div>`:""}
+  </div>`;
+}
+
+function profilHTML(){
+  return `
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:2px">Add meg az adataidat</div>
+    <div class="row" style="margin-top:4px">
+      <div style="flex:1"><label class="mez">Magasság (cm)</label><input type="number" placeholder="175" value="${esc(S.magassag)}" oninput="A.profil('magassag',this.value)"></div>
+      <div style="flex:1"><label class="mez">Súly (kg)</label><input type="number" placeholder="82" value="${esc(S.suly)}" oninput="A.profil('suly',this.value)"></div>
+    </div>
+    <div class="row">
+      <div style="flex:1"><label class="mez">Életkor</label><input type="number" placeholder="30" value="${esc(S.kor)}" oninput="A.profil('kor',this.value)"></div>
+      <div style="flex:1"><label class="mez">Nem</label><select onchange="A.profil('nem',this.value)">
+        <option value="ferfi" ${S.nem==="ferfi"?"selected":""}>Férfi</option><option value="no" ${S.nem==="no"?"selected":""}>Nő</option></select></div>
+    </div>
+    <label class="mez">Mennyit mozogsz?</label>
+    <select onchange="A.profil('aktivitas',+this.value)">${AKTIVITAS.map((a,i)=>`<option value="${i}" ${S.aktivitas===i?"selected":""}>${a.nev}</option>`).join("")}</select>
+    <label class="mez">Célsúly (kg)</label>
+    <input type="number" placeholder="75" value="${esc(S.celsuly)}" oninput="A.profil('celsuly',this.value)">
+  </div>
+  ${eredmenyHTML()}
+  ${sulyGrafikonHTML()}`;
+}
+
+function gyuruHTML(o){
+  const egetett = S.aktiv.reduce((x,a)=>x+a.kcal,0) + Math.round(S.lepesek*0.04);
+  const keret = S.cel + egetett;
+  const R=70, C=2*Math.PI*R, ar=Math.min(1,o/keret);
+  const szin = o>keret?"#e07070":"var(--acc)";
+  return `<svg viewBox="0 0 180 180" style="width:180px;height:180px">
+    <circle cx="90" cy="90" r="${R}" fill="none" stroke="var(--card2)" stroke-width="14"/>
+    <circle class="halad" cx="90" cy="90" r="${R}" fill="none" stroke="${szin}" stroke-width="14" stroke-linecap="round"
+      stroke-dasharray="${C}" stroke-dashoffset="${C*(1-ar)}" transform="rotate(-90 90 90)"/>
+    <text x="90" y="86" text-anchor="middle" fill="var(--text)" class="gyuru-szoveg">${o}</text>
+    <text x="90" y="110" text-anchor="middle" fill="var(--mut)" font-size="13">/ ${keret} kcal</text>
+  </svg>`;
+}
+
+function kaloriakHTML(){
+  const o = S.naplo.reduce((x,e)=>x+e.kcal,0);
+  const oF = Math.round(S.naplo.reduce((x,e)=>x+(e.f||0),0)*10)/10;
+  const fCel = +S.suly>0 ? Math.round(+S.suly*1.8) : 100;
+  const egetett = S.aktiv.reduce((x,a)=>x+a.kcal,0) + Math.round(S.lepesek*0.04); // ~0,04 kcal/lépés
+  const keret = S.cel + egetett;
+  return `
+  <div class="card kozep">
+    ${gyuruHTML(o)}
+    <div class="mut">${o<=keret?`még ${keret-o} kcal fér bele`:`${o-keret} kcal-lal felette`}${egetett?` · 🔥 ${egetett} kcal elégetve`:""}</div>
+    <div style="margin-top:14px;text-align:left">
+      <div class="row" style="justify-content:space-between"><span style="font-size:13px;font-weight:600;color:var(--kek)">🥩 Fehérje</span>
+      <span class="mut">${oF} / ${fCel} g${+S.suly>0?"":" (add meg a súlyod a Profilban!)"}</span></div>
+      <div class="bar"><div style="width:${Math.min(100,oF/fCel*100)}%;background:var(--kek)"></div></div>
+    </div>
+    <div class="row" style="margin-top:12px"><span class="mut" style="white-space:nowrap">Napi cél:</span>
+    <input type="number" value="${S.cel}" onchange="A.celInput(this.value)"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:8px">🍽️ Étkezések</div>
+    ${ETKEZESEK.map(ek=>{
+      const evett = S.naplo.filter(e=>(e.etk||"Nassolnivalók")===ek.nev).reduce((x,e)=>x+e.kcal,0);
+      const keretE = Math.round(S.cel*ek.arany);
+      return `<div class="item" style="padding:12px 0">
+        <span class="row" style="gap:12px"><span style="font-size:26px">${ek.ikon}</span>
+        <span><b>${ek.nev}</b><div class="mut" style="color:${evett>keretE?"#e07070":"var(--mut)"}">${evett} / ${keretE} kcal</div></span></span>
+        <button class="btn" style="border-radius:50%;width:40px;height:40px;padding:0;font-size:20px" onclick="A.etk('${ek.nev}')">+</button>
+      </div>`;
+    }).join("")}
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><div style="font-weight:700">👟 Tevékenységek</div>
+    <div class="mut">🔥 ${egetett} kcal elégetve</div></div>
+    <div class="row" style="margin-top:10px">
+      <span class="mut" style="white-space:nowrap">Lépések ma:</span>
+      <input type="number" value="${S.lepesek||""}" placeholder="0" onchange="A.lepes(this.value)">
+      <span class="mut" style="white-space:nowrap">/ ${S.lepesCel}</span>
+    </div>
+    <div class="bar"><div style="width:${Math.min(100,S.lepesek/S.lepesCel*100)}%;background:var(--acc)"></div></div>
+    <div class="mut" style="margin:10px 0 6px">Gyors hozzáadás:</div>
+    <div>${MOZGASOK.map((m,i)=>`<span class="chip" onclick="A.mozgas(${i})">${m.ikon} ${m.nev} (${m.kcal})</span>`).join("")}</div>
+    ${S.aktiv.map(a=>`<div class="item"><span>${esc(a.nev)}</span><span class="row">${a.kcal} kcal <button class="x" onclick="A.mozgasTorol(${a.id})">✕</button></span></div>`).join("")}
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><div style="font-weight:700">💧 Víz</div>
+    <div class="mut">${(S.viz*0.25).toFixed(2).replace(".",",")} / 2,0 liter</div></div>
+    <div style="margin-top:6px">${Array.from({length:8}).map((_,i)=>`<button class="pohar${i<S.viz?" tele":""}" onclick="A.viz(${i})">💧</button>`).join("")}</div>
+  </div>
+
+  <div class="card" id="etelAdd">
+    <div style="font-weight:700;margin-bottom:8px">Étel hozzáadása ide: ${ETKEZESEK.find(e=>e.nev===S.etkezes)?.ikon||""} ${S.etkezes}</div>
+    <div style="margin-bottom:8px">${ETKEZESEK.map(ek=>`<span class="chip${S.etkezes===ek.nev?" on":""}" onclick="S.etkezes='${ek.nev}';ment();render()">${ek.ikon} ${ek.nev}</span>`).join("")}</div>
+    <div class="row">
+      <select onchange="A.valaszt(this.value)">${ETELEK.map(e=>`<option value="${esc(e.nev)}" ${S.valasztott===e.nev?"selected":""}>${esc(e.nev)} – ${e.kcal} kcal, ${e.f}g F</option>`).join("")}</select>
+      <button class="btn" onclick="A.hozzaad()">+</button>
+    </div>
+    <div class="row" style="margin-top:8px;justify-content:space-between">
+      <span class="mut">Mennyiség:</span>
+      <div class="szorzo">${[0.5,1,1.5,2,3].map(n=>`<button class="${S.szorzo===n?"on":""}" onclick="A.szorz(${n})">×${String(n).replace(".",",")}</button>`).join("")}</div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input id="sNev" placeholder="Saját étel"><input id="sKcal" placeholder="kcal" type="number" style="width:80px">
+      <input id="sFeh" placeholder="F g" type="number" style="width:70px">
+      <button class="btn" onclick="A.sajat()">+</button>
+    </div>
+  </div>
+
+  <div class="card">
+    ${!S.naplo.length?`<div class="mut">Még üres a mai napló.</div>`:""}
+    ${ETKEZESEK.map(ek=>{
+      const l = S.naplo.filter(e=>(e.etk||"Nassolnivalók")===ek.nev);
+      if(!l.length) return "";
+      return `<div class="day" style="margin-top:10px">${ek.ikon} ${ek.nev} · ${l.reduce((x,e)=>x+e.kcal,0)} kcal</div>`+
+        l.map(e=>`<div class="item"><span>${esc(e.nev)}<div class="mut">${e.kcal} kcal · ${e.f||0} g fehérje</div></span><button class="x" onclick="A.torol(${e.id})">✕</button></div>`).join("");
+    }).join("")}
+    ${S.naplo.length||S.viz||S.lepesek||S.aktiv.length?`<button class="btn ghost" style="margin-top:10px;width:100%" onclick="A.urit()">Új nap</button>`:""}
+  </div>`;
+}
+
+function edzesHTML(){
+  return `
+  <div class="card">
+    ${NAPOK.map(n=>`<span class="chip${S.nap===n?" on":""}" onclick="A.nap('${n}')">${n.slice(0,3)}${(S.terv[n]||[]).length?` ✓`:""}</span>`).join("")}
+  </div>
+  <div class="card">
+    ${Object.keys(GYAKORLATOK).map(k=>`<span class="chip${S.izom===k?" on":""}" onclick="A.izom('${k}')">${k}</span>`).join("")}
+    <div style="margin-top:8px">
+      ${GYAKORLATOK[S.izom].map(gy=>`<div class="item"><span>${gy}</span><button class="btn" style="padding:6px 14px" onclick="A.gyakAdd('${gy}')">+</button></div>`).join("")}
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div style="font-weight:700">Heti terved</div>
+      ${NAPOK.some(n=>(S.terv[n]||[]).some(g=>g.kesz))?`<button class="btn ghost" style="padding:6px 12px;font-size:12px" onclick="A.pipakTorol()">Pipák törlése</button>`:""}
+    </div>
+    ${NAPOK.every(n=>!(S.terv[n]||[]).length)?`<div class="mut" style="margin-top:4px">Még üres – válassz fent napot és gyakorlatot!</div>`:""}
+    ${NAPOK.map(n=>{
+      const l=S.terv[n]||[]; if(!l.length) return "";
+      const keszDb = l.filter(g=>g.kesz).length;
+      return `<div class="day">${n} ${keszDb===l.length?"✅":keszDb>0?`(${keszDb}/${l.length})`:""}</div>`+l.map((gy,i)=>`<div class="item">
+        <span class="row"><button class="pipa${gy.kesz?" be":""}" onclick="A.pipa('${n}',${i})">${gy.kesz?"✓":""}</button>
+        <span class="${gy.kesz?"athuz":""}">${esc(gy.nev)}</span></span>
+        <span class="row">
+        <input style="width:80px;padding:6px 8px;text-align:center" value="${esc(gy.sor)}" onchange="A.sor('${n}',${i},this.value)">
+        <button class="x" onclick="A.gyakDel('${n}',${i})">✕</button></span></div>`).join("");
+    }).join("")}
+  </div>`;
+}
+
+function receptekHTML(){
+  const lista = RECEPTEK.filter(r=>S.kat==="Mind"||r.kat===S.kat);
+  return `
+  <div class="card">${KATEGORIAK.map(c=>`<span class="chip${S.kat===c?" on":""}" onclick="A.kat('${c}')">${c}</span>`).join("")}</div>
+  ${lista.map(r=>{
+    const ny = S.nyitott===r.nev;
+    return `<div class="card" onclick="A.nyit('${esc(r.nev)}')" style="cursor:pointer">
+      <div class="row" style="justify-content:space-between">
+        <div style="font-weight:700">${esc(r.nev)}</div><span class="tag">${r.kat}</span>
+      </div>
+      <div class="mut" style="margin-top:2px">${r.kcal} kcal · ${r.f} g fehérje · ${r.ido} · ${ny?"▲":"▼"}</div>
+      ${ny?`<div style="margin-top:10px">
+        ${r.hozzavalok.map(h=>`<div class="mut">• ${esc(h)}</div>`).join("")}
+        <div class="mut" style="margin-top:8px;line-height:1.5">${esc(r.elkeszites)}</div>
+        <button class="btn" style="margin-top:10px" onclick="event.stopPropagation();const ek=['Reggeli','Ebéd','Vacsora'].includes('${r.kat}')?'${r.kat}':'Nassolnivalók';S.naplo=[...S.naplo,{id:Date.now(),nev:'${esc(r.nev)}',kcal:${r.kcal},f:${r.f},etk:ek}];ment();render()">+ Naplóba (${r.kcal} kcal)</button>
+      </div>`:""}
+    </div>`;
+  }).join("")}`;
+}
+
+let utolsoTab = null, lapIdozito = null;
+function render(){
+  const lap = document.getElementById("lap");
+  if (S.tab !== utolsoTab) { // animáció csak fülváltáskor
+    clearTimeout(lapIdozito);
+    lap.classList.remove("lap"); void lap.offsetWidth; lap.classList.add("lap");
+    lapIdozito = setTimeout(()=>lap.classList.remove("lap"), 800); // utána a frissítések már nem animálnak
+    utolsoTab = S.tab;
+  }
+  lap.innerHTML = S.tab==="profil"?profilHTML() : S.tab==="kaloriak"?kaloriakHTML() : S.tab==="edzes"?edzesHTML() : receptekHTML();
+  document.getElementById("tabs").innerHTML = [
+    ["profil","👤","Profil"],["kaloriak","🔥","Kalóriák"],["edzes","🏋️","Edzés"],["receptek","🥗","Receptek"]
+  ].map(([id,ik,nev])=>`<button class="tab${S.tab===id?" on":""}" onclick="A.tab('${id}')"><span>${ik}</span>${nev}</button>`).join("");
+}
+render();
+</script>
+</body>
+</html>
